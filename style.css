@@ -1,0 +1,419 @@
+/* BASE & VARIABLES */
+:root {
+    --bg-dark: #07090f;
+    --bg-darker: #030407;
+    
+    /* Company Colors */
+    --google-color: #00f3ff;
+    --microsoft-color: #00a4ef;
+    --apple-color: #f5f5f7;
+    --oracle-color: #f80000;
+    --amazon-color: #ffaa00;
+    --meta-color: #bc13fe;
+    
+    --active-color: var(--google-color); /* Dynamically changes via JS */
+
+    --glass-bg: rgba(16, 20, 36, 0.5);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    
+    --transition-smooth: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at center, var(--bg-dark) 0%, var(--bg-darker) 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    transition: background 1s ease;
+}
+
+#particle-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.app-container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    perspective: 1500px; /* Crucial for 3D orbital effects */
+}
+
+/* SCREENS */
+.screen {
+    width: 100%;
+    max-width: 1200px;
+    display: none;
+    opacity: 0;
+    transform: translateZ(-200px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 1;
+    transform: translateZ(0);
+}
+
+/* LANDING PAGE - PLANETARY HUB */
+.glowing-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 3rem;
+    text-align: center;
+    color: white;
+    text-shadow: 0 0 20px var(--active-color);
+    transition: text-shadow 0.5s ease;
+}
+
+.planetary-system {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3rem;
+    margin-bottom: 4rem;
+    width: 100%;
+    max-width: 800px;
+}
+
+.planet {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    border-radius: 50%;
+}
+
+.planet-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+    position: relative;
+    z-index: 2;
+    transition: var(--transition-smooth);
+}
+
+.planet-ring {
+    position: absolute;
+    top: -10%; left: -10%;
+    width: 120%; height: 120%;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    z-index: 1;
+    transition: var(--transition-smooth);
+    transform: rotateX(60deg);
+}
+
+/* Specific Planet Colors */
+.planet.google .planet-core { color: var(--google-color); }
+.planet.google:hover .planet-ring { border-color: var(--google-color); box-shadow: 0 0 30px var(--google-color); animation: spin 4s linear infinite; }
+.planet.google:hover .planet-core { box-shadow: 0 0 40px rgba(0, 243, 255, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.microsoft .planet-core { color: var(--microsoft-color); }
+.planet.microsoft:hover .planet-ring { border-color: var(--microsoft-color); box-shadow: 0 0 30px var(--microsoft-color); animation: spin 4s linear infinite; }
+.planet.microsoft:hover .planet-core { box-shadow: 0 0 40px rgba(0, 164, 239, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.apple .planet-core { color: var(--apple-color); }
+.planet.apple:hover .planet-ring { border-color: var(--apple-color); box-shadow: 0 0 30px var(--apple-color); animation: spin 4s linear infinite; }
+.planet.apple:hover .planet-core { box-shadow: 0 0 40px rgba(245, 245, 247, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.oracle .planet-core { color: var(--oracle-color); }
+.planet.oracle:hover .planet-ring { border-color: var(--oracle-color); box-shadow: 0 0 30px var(--oracle-color); animation: spin 4s linear infinite; }
+.planet.oracle:hover .planet-core { box-shadow: 0 0 40px rgba(248, 0, 0, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.amazon .planet-core { color: var(--amazon-color); }
+.planet.amazon:hover .planet-ring { border-color: var(--amazon-color); box-shadow: 0 0 30px var(--amazon-color); animation: spin 4s linear infinite; }
+.planet.amazon:hover .planet-core { box-shadow: 0 0 40px rgba(255, 170, 0, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.meta .planet-core { color: var(--meta-color); }
+.planet.meta:hover .planet-ring { border-color: var(--meta-color); box-shadow: 0 0 30px var(--meta-color); animation: spin 4s linear infinite; }
+.planet.meta:hover .planet-core { box-shadow: 0 0 40px rgba(188, 19, 254, 0.4); transform: translateY(-15px) rotateY(15deg); }
+
+.planet.zooming {
+    transform: scale(20) translateZ(500px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+}
+
+@keyframes spin {
+    100% { transform: rotateX(60deg) rotateZ(360deg); }
+}
+
+/* UPLOAD AREA */
+.upload-area {
+    width: 100%;
+    max-width: 500px;
+    padding: 3rem 2rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--active-color);
+    border-radius: 20px;
+    text-align: center;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.05);
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: var(--active-color);
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 10px var(--active-color));
+}
+
+.glow-btn {
+    background: transparent;
+    color: white;
+    border: 1px solid var(--active-color);
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+    margin-top: 1.5rem;
+}
+
+.glow-btn:hover {
+    background: var(--active-color);
+    color: #000;
+    box-shadow: 0 0 30px var(--active-color);
+    transform: translateY(-3px);
+}
+
+.scan-laser {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 4px;
+    background: var(--active-color);
+    box-shadow: 0 0 20px 5px var(--active-color);
+    opacity: 0; z-index: 5;
+}
+
+.upload-area.scanning .scan-laser {
+    animation: scan 1.5s linear infinite;
+    opacity: 1;
+}
+
+@keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+
+#upload-progress { margin-top: 2rem; width: 100%; max-width: 400px; text-align: center; }
+.progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--active-color); box-shadow: 0 0 10px var(--active-color); transition: width 0.3s ease; }
+
+.hidden { display: none !important; }
+
+/* 3D ORBITAL ANALYSIS SYSTEM */
+.orbital-system {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+    margin-bottom: 2rem;
+}
+
+/* Central Hologram */
+.hologram-center {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.score-sphere {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2), transparent 70%);
+    box-shadow: inset -20px -20px 50px rgba(0,0,0,0.8), 
+                0 0 50px var(--active-color),
+                inset 0 0 30px var(--active-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+    animation: sphere-pulse 4s ease-in-out infinite alternate;
+}
+
+.sphere-wireframe {
+    position: absolute;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-sizing: border-box;
+    transform: rotateX(45deg);
+    animation: spin-wireframe 10s linear infinite;
+}
+
+.sphere-wireframe::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+    transform: rotateY(90deg);
+}
+
+@keyframes spin-wireframe { 100% { transform: rotateX(45deg) rotateY(360deg); } }
+@keyframes sphere-pulse { 0% { box-shadow: 0 0 30px var(--active-color), inset 0 0 20px var(--active-color); } 100% { box-shadow: 0 0 80px var(--active-color), inset 0 0 50px var(--active-color); } }
+
+.hologram-base {
+    width: 140px; height: 20px;
+    background: radial-gradient(ellipse at center, var(--active-color) 0%, transparent 70%);
+    border-radius: 50%; margin-top: 20px; filter: blur(8px);
+    animation: base-pulse 2s infinite;
+}
+
+.score-content { text-align: center; z-index: 2; text-shadow: 0 0 10px black; }
+#score-value { font-size: 4rem; font-weight: 800; color: white; line-height: 1; }
+.score-max { font-size: 1rem; color: rgba(255,255,255,0.7); }
+
+/* Orbital Tracks */
+.orbit-tracks {
+    position: absolute;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(10deg);
+}
+
+.orbit {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.1);
+    transform-style: preserve-3d;
+}
+
+.track-1 { width: 400px; height: 400px; margin: -200px 0 0 -200px; animation: orbit-spin 20s linear infinite; }
+.track-2 { width: 600px; height: 600px; margin: -300px 0 0 -300px; animation: orbit-spin 30s linear infinite reverse; }
+.track-3 { width: 800px; height: 800px; margin: -400px 0 0 -400px; animation: orbit-spin 40s linear infinite; }
+
+@keyframes orbit-spin { 100% { transform: rotateZ(360deg); } }
+
+.orbit-node {
+    position: absolute;
+    top: 0; left: 50%;
+    transform-origin: center;
+    /* Counter-rotate to keep card upright */
+}
+
+.track-1 .orbit-node { margin: -100px 0 0 -125px; animation: counter-spin 20s linear infinite reverse; }
+.track-2 .orbit-node { margin: -100px 0 0 -150px; animation: counter-spin 30s linear infinite; }
+.track-3 .orbit-node { margin: -100px 0 0 -150px; animation: counter-spin 40s linear infinite reverse; }
+
+@keyframes counter-spin { 100% { transform: rotateZ(-360deg); } }
+
+/* Floating Cards & Physics */
+.floating-card {
+    width: 280px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    border-top: 2px solid var(--active-color);
+}
+
+.floating-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: var(--active-color);
+    display: flex; align-items: center; gap: 8px;
+}
+
+/* Sinking / Rising Effects */
+.rising { animation: rise-up 3s ease-in-out infinite alternate; box-shadow: 0 20px 40px rgba(0,255,136,0.1); border-color: #00ff88; }
+.sinking { animation: sink-down 4s ease-in-out infinite alternate; box-shadow: 0 5px 15px rgba(255,0,85,0.1); border-color: #ff0055; opacity: 0.8; }
+
+@keyframes rise-up { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+@keyframes sink-down { 0% { transform: translateY(0); } 100% { transform: translateY(30px); } }
+
+/* Feedback Chips */
+.skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+.chip.strong { color: #00ff88; border-color: rgba(0,255,136,0.3); text-shadow: 0 0 5px #00ff88; }
+.chip.weak { color: var(--text-muted); opacity: 0.5; }
+
+/* Cracked Fragment */
+.cracked-fragment {
+    background: rgba(255,0,0,0.1);
+    border: 1px solid rgba(255,0,0,0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: #ffaa00;
+    font-size: 0.9rem;
+    clip-path: polygon(0 0, 100% 0, 95% 45%, 100% 100%, 0 100%, 5% 50%);
+    animation: fragment-shake 5s infinite;
+}
+
+@keyframes fragment-shake {
+    0%, 100% { transform: rotate(0deg); }
+    5% { transform: rotate(2deg); }
+    10% { transform: rotate(-2deg); }
+    15% { transform: rotate(0deg); }
+}
+
+/* Bottom Feedback Overlay */
+.feedback-overlay {
+    width: 100%; max-width: 800px;
+    margin-top: 2rem;
+    border-color: var(--glass-border);
+}
+
+.feedback-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+}
+
+.company-badge {
+    background: var(--active-color);
+    color: #000; font-weight: 800;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 0.8rem; text-transform: uppercase;
+    box-shadow: 0 0 10px var(--active-color);
+}
+
+#dynamic-feedback-text {
+    color: var(--text-muted); line-height: 1.5; margin-bottom: 1.5rem;
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Gravity Resume Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Background Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <main class="app-container">
+        <!-- SCREEN 1: PLANETARY HUB (LANDING) -->
+        <section id="landing-screen" class="screen active">
+            <h1 class="glowing-title parallax" data-speed="1.5">Select Target Gravity Zone</h1>
+            
+            <div class="planetary-system parallax" data-speed="1">
+                <div class="planet google" data-company="google">
+                    <div class="planet-core"><i class="fab fa-google"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+                <div class="planet microsoft" data-company="microsoft">
+                    <div class="planet-core"><i class="fab fa-windows"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+                <div class="planet apple" data-company="apple">
+                    <div class="planet-core"><i class="fab fa-apple"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+                <div class="planet oracle" data-company="oracle">
+                    <div class="planet-core"><i class="fas fa-database"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+                <div class="planet amazon" data-company="amazon">
+                    <div class="planet-core"><i class="fab fa-amazon"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+                <div class="planet meta" data-company="meta">
+                    <div class="planet-core"><i class="fab fa-meta"></i></div>
+                    <div class="planet-ring"></div>
+                </div>
+            </div>
+            
+            <div class="upload-area parallax hidden" id="drop-zone" data-speed="2">
+                <div class="upload-content">
+                    <div class="floating-element">
+                        <i class="fas fa-satellite upload-icon"></i>
+                    </div>
+                    <h2>Initiate Analysis</h2>
+                    <p>Deploying resume payload to <span id="target-company-name">...</span></p>
+                    <button class="glow-btn" id="upload-btn">Launch Payload</button>
+                    <input type="file" id="file-input" hidden accept=".pdf,.doc,.docx">
+                </div>
+                <div class="scan-laser"></div>
+            </div>
+            
+            <div id="upload-progress" class="hidden">
+                <p>Establishing Orbital Connection...</p>
+                <div class="progress-bar"><div class="progress-fill"></div></div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: 3D ORBITAL ANALYSIS -->
+        <section id="analysis-screen" class="screen">
+            <div class="orbital-system">
+                
+                <!-- Central Holographic Score Sphere -->
+                <div class="hologram-center parallax" data-speed="0">
+                    <div class="score-sphere">
+                        <div class="sphere-glow"></div>
+                        <div class="sphere-wireframe"></div>
+                        <div class="score-content">
+                            <span id="score-value">0.0</span>
+                            <span class="score-max">/ 10</span>
+                        </div>
+                    </div>
+                    <div class="hologram-base"></div>
+                </div>
+
+                <!-- 3D Orbiting Sections -->
+                <div class="orbit-tracks">
+                    <!-- Skills Orbit -->
+                    <div class="orbit track-1">
+                        <div class="orbit-node floating-card skills-card rising">
+                            <h3><i class="fas fa-code"></i> Skills Match</h3>
+                            <div class="skill-tags" id="dynamic-skills">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Projects Orbit -->
+                    <div class="orbit track-2">
+                        <div class="orbit-node floating-card projects-card">
+                            <h3><i class="fas fa-project-diagram"></i> Project Gravity</h3>
+                            <div class="heatmap" id="dynamic-projects">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experience Orbit -->
+                    <div class="orbit track-3">
+                        <div class="orbit-node floating-card experience-card sinking">
+                            <h3><i class="fas fa-briefcase"></i> Experience Weight</h3>
+                            <div class="cracked-fragment">
+                                <i class="fas fa-exclamation-triangle"></i> Lack of enterprise scale
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Feedback Overlay -->
+            <div class="feedback-overlay floating-card">
+                <div class="feedback-header">
+                    <h3><i class="fas fa-robot"></i> AI Telemetry</h3>
+                    <div class="company-badge" id="current-company-badge">Meta</div>
+                </div>
+                <p id="dynamic-feedback-text">Scanning telemetry...</p>
+                <div class="actions">
+                    <button class="glow-btn secondary" id="reset-btn"><i class="fas fa-space-shuttle"></i> Return to Hub</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="scoringLogic.js"></script>
+    <script src="particles.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
